@@ -3,7 +3,7 @@
 
 A Streamlit research assistant that uses LangGraph to choose between search and local note tools. Tavily provides optional web search, while a custom FastMCP server stores text notes for follow-up questions.
 
-## Business Problem
+## Business Objective
 
 In today's complex software development landscape, developers struggle with fragmented tooling ecosystems, spending significant time integrating disparate APIs, managing inconsistent interfaces, and maintaining custom tool connections across different projects. Traditional approaches require developers to write custom integrations for each tool, learn multiple APIs, and handle various authentication mechanisms, leading to code duplication, maintenanceoverhead, and reduced productivity. The challenge isn't the availability of tools, but rather the lack of standardized, interoperable interfaces that can seamlessly connect AI agents with diverse development tools and services.
 
@@ -17,38 +17,36 @@ Every interaction is processed through LangGraph's reasoning engine, which deter
 
 ## Goal
 
-
-Use the Model Context Protocol (MCP) to connect multiple tool servers to one conversational research workflow. Make it possible to search for a topic, summarize sources, and revisit saved findings from the same interface. The system will leverage FastMCP for custom tool development, LangGraph for reasoning and
-workflow orchestration, and multiple MCP servers for diverse functionality.
-
-
+The primary aim of this project is to develop an intelligent, protocol-standardized AI assistant that demonstrates the power of Anthropic's Model Context Protocol (MCP) for seamless tool integration. The system will leverage FastMCP for custom tool development, LangGraph for reasoning and workflow orchestration, and multiple MCP servers for diverse functionality.
 
 ## Approach
 
-1. **Set up the environment and dependencies**
-   - Create a Python virtual environment and install the dependencies for Streamlit, LangGraph, and MCP.
-   - Configure the OpenAI API key. Add a Tavily API key and Node.js if you want web search.
+1. **Environment Setup and Dependencies**
+   - Configure Python virtual environment with required MCP and LangGraph dependencies
+   - Set up OpenAI API and Tavily credentials
 
-2. **Connect to MCP servers**
-   - Launch the local FastMCP server over standard input and output (stdio).
-   - Open an MCP client session and discover the tools the server exposes. Load them into LangGraph with the MCP adapters.
+2. **Model Context Protocol (MCP) Integration**
+   - Implement FastMCP server with stdio transport for maximum compatibility
+   - Configure MCP client connections using langchain-mcp-adapters
+   - Build unified tool discovery and execution framework
 
-3. **Implement the custom FastMCP server**
-   - Expose tools to list, read, and create research notes in the dedicated local notes directory.
-   - Accept plain text filenames and create new files without overwriting existing notes.
+3. **Custom FastMCP Server Development**
+   - Create comprehensive file system operations (read, write, list directories)
 
-4. **Integrate a prebuilt search server**
-   - Launch the optional Tavily MCP server when a Tavily API key is configured.
-   - Discover its search tools and combine them with the local note tools for that request.
+4. **Prebuilt MCP Server Integration**
+   - Integrate Tavily search server for web search capabilities
+   - Configure MCP server connections
+   - Implement dynamic server discovery and tool loading
 
-5. **Orchestrate tool use with LangGraph**
-   - Configure the OpenAI chat model and build a LangGraph ReAct agent with the tools discovered in that request.
-   - Pass the current question and earlier chat turns to the agent. Keep MCP sessions open while the agent uses the tools, and surface errors when a request fails.
-   - Let the agent search when requested, summarize what it finds, and save notes when the user asks.
+5. **LangGraph ReAct Agent Implementation**
+   - Configure ChatOpenAI model with appropriate parameters
+   - Implement create_react_agent for intelligent tool selection and reasoning
+   - Build async workflow processing with error handling
 
-6. **Build the Streamlit chat interface**
-   - Display the conversation and show a loading indicator while the agent runs.
-   - Keep chat history in Streamlit session state so follow-up questions can reuse earlier context.
+6. **Streamlit Interface Development**
+   - Design chat interface for user interactions
+   - Implement real-time message processing with loading indicators
+   - Build session state management for conversation history
 
 ## Architecture
 
@@ -86,9 +84,11 @@ Try asking for a comparison of two technical approaches with sources, then ask t
 
 ## Project files
 
-
-| File | Role |
+| File | What it does |
 | --- | --- |
-| `app.py` | Streamlit web application providing intuitive chat interface for interacting with the AI assistant. Handles async operations, session management, API key configuration, and real-time message processing with loading states. |
-| `agent.py` | Core AI agent implementation using LangGraph's ReAct framework with MultiServerMCPClient for connecting to both custom FastMCP servers and prebuilt MCP servers. Handles tool discovery, execution, and response generation with comprehensive error handling. |
-| `mcp_server.py` | Custom FastMCP server providing file operations, system monitoring, database management, and safe shell execution. Implements proper MCP protocol with HTTP transport and structured tool definitions using @mcp.tool() decorators. |
+| [`app.py`](app.py) | Runs the Streamlit chat interface, loads API configuration, and keeps chat history in session state. |
+| [`agent.py`](agent.py) | Configures the OpenAI model, opens MCP sessions for the local notes server and optional Tavily server, and runs the LangGraph ReAct agent. |
+| [`mcp_server.py`](mcp_server.py) | Exposes FastMCP tools over stdio to list, read, and create plain-text research notes in the local `research_notes/` directory. |
+| [`requirements.txt`](requirements.txt) | Specifies Python dependencies for the UI, agent, and MCP integration. |
+| [`.gitignore`](.gitignore) | Excludes local environment files, generated notes, and Python caches. |
+| [`README.md`](README.md) | Describes the project objective, approach, architecture, and local setup. |
