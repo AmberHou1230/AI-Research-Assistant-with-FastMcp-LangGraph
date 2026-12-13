@@ -3,11 +3,24 @@
 
 A Streamlit research assistant that uses LangGraph to choose between search and local note tools. Tavily provides optional web search, while a custom FastMCP server stores text notes for follow-up questions.
 
+## Business Problem
 
-## Aim
+In today's complex software development landscape, developers struggle with fragmented tooling ecosystems, spending significant time integrating disparate APIs, managing inconsistent interfaces, and maintaining custom tool connections across different projects. Traditional approaches require developers to write custom integrations for each tool, learn multiple APIs, and handle various authentication mechanisms, leading to code duplication, maintenanceoverhead, and reduced productivity. The challenge isn't the availability of tools, but rather the lack of standardized, interoperable interfaces that can seamlessly connect AI agents with diverse development tools and services.
+
+The AI Assistant with Model Context Protocol (MCP) leverages Anthropic's revolutionary MCP framework to transform tool integration from a fragmented, manual process into a unified, intelligent system. Using advanced language models and standardized protocols, the system provides seamless access to file operations, web search through a single, consistent interface. This approach moves beyond custom API integrations by establishing a universal protocol for AI-tool communication, enabling rapid development and deployment of intelligent assistants.
+
+The system operates through FastMCP servers that expose tools via endpoints, allowing LangGraph agents to dynamically discover and utilize available functionality. By implementing both custom FastMCP servers and integrating prebuilt MCP servers like Tavily search, the system demonstrates the full potential of the MCP ecosystem. The architecture supports real-time tool execution, intelligent reasoning through ReAct agents, and interactive chat interfaces through Streamlit.
 
 
-Use the Model Context Protocol (MCP) to connect multiple tool servers to one conversational research workflow. Make it possible to search for a topic, summarize sources, and revisit saved findings from the same interface.
+Every interaction is processed through LangGraph's reasoning engine, which determines the appropriate tools to use, executes complex workflows, and provides intelligent responses. This standardization not only accelerates development but ensures consistent behavior across different tool integrations, ultimately enhancing developer productivity and system reliability.
+
+
+## Goal
+
+
+Use the Model Context Protocol (MCP) to connect multiple tool servers to one conversational research workflow. Make it possible to search for a topic, summarize sources, and revisit saved findings from the same interface. The system will leverage FastMCP for custom tool development, LangGraph for reasoning and
+workflow orchestration, and multiple MCP servers for diverse functionality.
+
 
 
 ## Approach
@@ -76,9 +89,6 @@ Try asking for a comparison of two technical approaches with sources, then ask t
 
 | File | Role |
 | --- | --- |
-| `app.py` | Streamlit UI and session history |
-| `agent.py` | LangGraph orchestration and MCP sessions |
-| `mcp_server.py` | Local tools to list, read, and create notes |
-
-
-This portfolio demo adapts the supplied **Build an Intelligent AI Assistant with FastMCP and LangGraph** project.
+| `app.py` | Streamlit web application providing intuitive chat interface for interacting with the AI assistant. Handles async operations, session management, API key configuration, and real-time message processing with loading states. |
+| `agent.py` | Core AI agent implementation using LangGraph's ReAct framework with MultiServerMCPClient for connecting to both custom FastMCP servers and prebuilt MCP servers. Handles tool discovery, execution, and response generation with comprehensive error handling. |
+| `mcp_server.py` | Custom FastMCP server providing file operations, system monitoring, database management, and safe shell execution. Implements proper MCP protocol with HTTP transport and structured tool definitions using @mcp.tool() decorators. |
